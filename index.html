@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Material Civil & Struktur Bangunan</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 15px; background: #fef9c3; }
+        h1 { text-align: center; color: #713f12; }
+        h2 { color: #92400e; border-left: 5px solid #d97706; padding-left: 10px; }
+        .container { max-width: 1050px; margin: auto; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        th, td { border: 2px solid #d97706; padding: 12px; text-align: left; }
+        th { background: #d97706; color: white; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #fcd34d; border-radius: 8px; font-size: 16px; box-sizing: border-box; }
+        select { padding: 12px; }
+        button {
+            background: #92400e; color: white; padding: 15px 25px;
+            border: none; border-radius: 10px; font-size: 18px;
+            cursor: pointer; width: 100%; margin: 20px 0;
+        }
+        button:hover { background: #d97706; }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .button-group button {
+            flex: 1;
+            margin: 0;
+        }
+        .btn-excel {
+            background: #1e7e34;
+        }
+        .btn-excel:hover {
+            background: #155d2a;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        @media (max-width: 700px) { .result-grid { grid-template-columns: 1fr; } }
+
+        .result-box { padding: 18px; border-radius: 12px; line-height: 1.8; font-size: 15px; }
+        .box-masonry { background: #fef3c7; border: 2px solid #d97706; }
+        .box-floor  { background: #dbeafe; border: 2px solid #2563eb; }
+        .box-structure { background: #dcfce7; border: 2px solid #16a34a; }
+        .box-title   { font-size: 17px; font-weight: bold; margin-bottom: 8px; }
+        .box-masonry .box-title { color: #92400e; }
+        .box-floor .box-title { color: #1e40af; }
+        .box-structure .box-title { color: #166534; }
+
+        .result-summary {
+            font-size: 16px; font-weight: bold; color: #713f12;
+            background: #fef9c3; padding: 18px; border-radius: 12px;
+            margin-top: 15px; line-height: 1.8;
+            border: 2px solid #d97706;
+        }
+        .note { font-size: 13px; color: #64748b; margin-top: 5px; font-style: italic; }
+        .section-label { font-size: 13px; color: #94a3b8; font-weight: normal; margin-left: 8px; }
+        .hidden { display: none; }
+        .badge {
+            display: inline-block; padding: 3px 10px; border-radius: 20px;
+            font-size: 13px; font-weight: bold; margin: 2px 0;
+        }
+        .badge-ok  { background: #bbf7d0; color: #166534; }
+        .badge-warn { background: #fef08a; color: #713f12; }
+        .badge-big  { background: #fecaca; color: #991b1b; }
+        
+        .copy-btn {
+            background: #3b82f6;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+            display: inline-block;
+        }
+        .copy-btn:hover {
+            background: #2563eb;
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #16a34a;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            display: none;
+            z-index: 1000;
+            animation: fadeInOut 2s;
+        }
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateY(20px); }
+            15% { opacity: 1; transform: translateY(0); }
+            85% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(20px); }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🏗️ KALKULATOR MATERIAL CIVIL & STRUKTUR BANGUNAN</h1>
+    <p style="text-align:center; color:#334155;">Bata / Hebel · Semen · Pasir · Besi Cor · Atap · Keramik · Cat · Kayu · Pintu Jendela</p>
+
+    <!-- INFO PROYEK -->
+    <h2>Info Proyek</h2>
+    <input type="text" id="project" value="Proyek Bangunan Jakarta" style="width:100%; padding:10px; margin-bottom:10px;">
+
+    <!-- DIMENSI UTAMA BANGUNAN -->
+    <h2>Dimensi & Geometri Bangunan</h2>
+    <table>
+        <tr><th>Parameter</th><th>Nilai</th></tr>
+        <tr><td>Panjang Bangunan <span class="section-label">(m)</span></td><td><input type="number" id="panjang" value="12" step="1"></div></td></tr>
+        <tr><td>Lebar Bangunan <span class="section-label">(m)</span></div><td><input type="number" id="lebar" value="10" step="1"></div></td></tr>
+        <tr><td>Tinggi Dinding per Lantai <span class="section-label">(m)</span></div><td><input type="number" id="tinggiDinding" value="3.5" step="0.5"></div></td></tr>
+        <tr><tr>Jumlah Lantai</div><td><input type="number" id="lantai" value="2" step="1"></div></td></tr>
+        <tr><td>Jumlah Pintu Standar <span class="section-label">(0,9x2,1 m ≈ 1,89 m²)</span></div><td><input type="number" id="jmlPintu" value="6" step="1"></div></td></tr>
+        <tr><td>Jumlah Jendela Standar <span class="section-label">(1,2x1,2 m ≈ 1,44 m²)</span></div><td><input type="number" id="jmlJendela" value="8" step="1"></div></td></tr>
+    </table>
+
+    <!-- JENIS & FINISHING -->
+    <h2>Jenis Material & Finishing</h2>
+    <table>
+        <tr><th>Komponen</th><th>Pilihan</th></tr>
+        <tr>
+            <td>Jenis Dinding Pasangan</div>
+            <td>
+                <select id="jenisDinding">
+                    <option value="bata">Bata Merah (tebal 1/2 bata)</option>
+                    <option value="hebel75">Hebel AAC 7,5 cm (Ekonomis)</option>
+                    <option value="hebel100">Hebel AAC 10 cm (Standar)</option>
+                </select>
+            </div>
+        </tr>
+        <tr>
+            <td>Jenis Atap</div>
+            <td>
+                <select id="jenisAtap">
+                    <option value="gentengTanah">Genteng Tanah Liat (20 bh/m²)</option>
+                    <option value="gentengBeton">Genteng Beton (12 bh/m²)</option>
+                    <option value="spandek">Spandek / Metal (1,05 m²/m²)</option>
+                </select>
+            </div>
+        </tr>
+        <tr>
+            <td>Jenis Lantai Keramik</div>
+            <td>
+                <select id="jenisKeramik">
+                    <option value="40x40">Keramik 40x40 cm (6,25 bh/m²)</option>
+                    <option value="60x60">Keramik 60x60 cm (2,78 bh/m²)</option>
+                </select>
+            </div>
+        </tr>
+        <tr>
+            <td>Rangka Atap</div>
+            <td>
+                <select id="rangkaAtap">
+                    <option value="bajaringan">Baja Ringan (0,035 ton/m²)</option>
+                    <option value="kayu">Kayu Kelas II (0,045 m³/m²)</option>
+                </select>
+            </div>
+        </tr>
+    </table>
+
+    <!-- PARAMETER TAMBAHAN STRUKTUR & CORAN -->
+    <h2>Volume Beton Bertulang (Struktur)</h2>
+    <table>
+        <tr><th>Parameter</th><th>Estimasi / Input</th></tr>
+        <tr>
+            <td>Rencana Volume Beton Struktur <span class="section-label">(m³)</span>
+            <div class="note">*Isi 0 untuk auto estimasi (0,2 m³ x luas lantai)</div>
+            </td>
+            <td><input type="number" id="volumeBetonManual" value="0" step="5"></div>
+            </td>
+        </tr>
+        <tr>
+            <td>Berat Tulangan Besi <span class="section-label">(kg per m³ beton)</span>
+            </td>
+            <td><input type="number" id="rasioBesi" value="150" step="10">
+            <div class="note">Standar bangunan : 100-180 kg/m³</div>
+            </div>
+        </tr>
+        <tr>
+            <td>Luas Atap Aktual <span class="section-label">(m²) — opsional</span>
+            <div class="note">Kosongkan atau 0 = auto estimasi (x1.2 luas lantai)</div>
+            </td>
+            <td><input type="number" id="luasAtapManual" value="0" step="10"></div>
+            </td>
+        </tr>
+    </table>
+
+    <div class="button-group">
+        <button onclick="hitungCivil()">🧱 HITUNG KEBUTUHAN MATERIAL CIVIL</button>
+        <button class="btn-excel" onclick="exportToExcel()">📊 EXPORT KE EXCEL</button>
+    </div>
+
+    <!-- HASIL -->
+    <div id="hasilWrapper" class="hidden">
+        <div class="result-grid">
+            <div class="result-box box-masonry" id="hasilDinding">
+                <button class="copy-btn" onclick="copyToClipboard('hasilDinding')">📋 Copy teks ini</button>
+            </div>
+            <div class="result-box box-floor" id="hasilLantaiCat">
+                <button class="copy-btn" onclick="copyToClipboard('hasilLantaiCat')">📋 Copy teks ini</button>
+            </div>
+            <div class="result-box box-structure" id="hasilAtapCor">
+                <button class="copy-btn" onclick="copyToClipboard('hasilAtapCor')">📋 Copy teks ini</button>
+            </div>
+        </div>
+        <div class="result-summary" id="hasilRingkasan">
+            <button class="copy-btn" onclick="copyToClipboard('hasilRingkasan')">📋 Copy Ringkasan</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast">✅ Teks berhasil disalin!</div>
+
+<script>
+    // Koefisien berdasarkan SNI
+    const koef = {
+        bata: { nama: "Bata Merah", unitBata: 70, semenZak: 0.20, pasirM3: 0.05 },
+        hebel75: { nama: "Hebel 7,5 cm", unitBata: 8.3, mortarZak: 0.115 },
+        hebel100: { nama: "Hebel 10 cm", unitBata: 8.3, mortarZak: 0.12 },
+        plester: { semenZak: 0.40, pasirM3: 0.07 },
+        acian: { semenPutihZak: 0.15 },
+        keramik40: { bhPerM2: 6.25, waste: 1.05 },
+        keramik60: { bhPerM2: 2.78, waste: 1.05 },
+        adukanLantai: { semenZak: 0.25, pasirM3: 0.035 },
+        cat: { kgPerM2: 0.10 },
+        gentengTanah: { koef: 20, satuan: "bh" },
+        gentengBeton: { koef: 12, satuan: "bh" },
+        spandek: { koef: 1.05, satuan: "m²" },
+        rangkaBajaRingan: { tonPerM2: 0.035 },
+        rangkaKayu: { m3PerM2: 0.045 },
+        beton: { semenZak: 7.4, pasirM3: 0.54, splitM3: 0.81 }
+    };
+
+    let dataTerbaru = {}; // untuk menyimpan hasil terbaru
+
+    function formatRibuan(x) { return Math.round(x).toLocaleString('id-ID'); }
+    function fmtDec(x, d=2) { return parseFloat(x).toFixed(d); }
+
+    function showToast() {
+        const toast = document.getElementById('toast');
+        toast.style.display = 'block';
+        setTimeout(() => { toast.style.display = 'none'; }, 2000);
+    }
+
+    function copyToClipboard(elementId) {
+        const element = document.getElementById(elementId);
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = element.innerHTML;
+        // Hapus tombol copy dari teks yang akan disalin
+        const buttons = tempDiv.querySelectorAll('.copy-btn');
+        buttons.forEach(btn => btn.remove());
+        const textToCopy = tempDiv.innerText || tempDiv.textContent;
+        
+        navigator.clipboard.writeText(textToCopy).then(() => {
+            showToast();
+        }).catch(() => {
+            alert('Gagal menyalin teks');
+        });
+    }
+
+    function hitungCivil() {
+        const projectName = document.getElementById('project').value;
+        const panjang = parseFloat(document.getElementById('panjang').value);
+        const lebar = parseFloat(document.getElementById('lebar').value);
+        const tinggiDinding = parseFloat(document.getElementById('tinggiDinding').value);
+        const lantai = parseFloat(document.getElementById('lantai').value);
+        const jmlPintu = parseFloat(document.getElementById('jmlPintu').value);
+        const jmlJendela = parseFloat(document.getElementById('jmlJendela').value);
+        const jenisDinding = document.getElementById('jenisDinding').value;
+        const jenisAtap = document.getElementById('jenisAtap').value;
+        const jenisKeramik = document.getElementById('jenisKeramik').value;
+        const rangkaAtap = document.getElementById('rangkaAtap').value;
+        let volumeBetonManual = parseFloat(document.getElementById('volumeBetonManual').value);
+        const rasioBesiInput = parseFloat(document.getElementById('rasioBesi').value);
+        let luasAtapManual = parseFloat(document.getElementById('luasAtapManual').value);
+        
+        if (isNaN(panjang) || isNaN(lebar) || panjang<=0 || lebar<=0) return alert("Masukkan panjang & lebar bangunan yang valid");
+        
+        const luasLantaiTotal = panjang * lebar * lantai;
+        const kelilingBangunan = 2 * (panjang + lebar);
+        const luasDindingBruto = kelilingBangunan * tinggiDinding * lantai;
+        const luasLubang = (jmlPintu * 1.89) + (jmlJendela * 1.44);
+        const luasDindingBersih = Math.max(0, luasDindingBruto - luasLubang);
+        
+        let materialDinding = {};
+        if (jenisDinding === 'bata') {
+            materialDinding = { nama: "Bata Merah", unitBata: koef.bata.unitBata, semenZak: koef.bata.semenZak, pasirM3: koef.bata.pasirM3, mortarZak: 0 };
+        } else if (jenisDinding === 'hebel75') {
+            materialDinding = { nama: "Hebel AAC 7,5 cm", unitBata: koef.hebel75.unitBata, mortarZak: koef.hebel75.mortarZak, semenZak: 0, pasirM3: 0 };
+        } else {
+            materialDinding = { nama: "Hebel AAC 10 cm", unitBata: koef.hebel100.unitBata, mortarZak: koef.hebel100.mortarZak, semenZak: 0, pasirM3: 0 };
+        }
+        
+        const kebutuhanBata = luasDindingBersih * materialDinding.unitBata;
+        const kebutuhanSemenPasang = luasDindingBersih * materialDinding.semenZak;
+        const kebutuhanPasirPasang = luasDindingBersih * materialDinding.pasirM3;
+        const kebutuhanMortar = luasDindingBersih * materialDinding.mortarZak;
+        
+        const luasPlester = luasDindingBersih * 2;
+        const semenPlester = luasPlester * koef.plester.semenZak;
+        const pasirPlester = luasPlester * koef.plester.pasirM3;
+        const semenAcian = luasDindingBersih * koef.acian.semenPutihZak;
+        
+        let keramikBhPerM2, keramikNama;
+        if (jenisKeramik === '40x40') {
+            keramikBhPerM2 = koef.keramik40.bhPerM2;
+            keramikNama = "Keramik 40x40 cm";
+        } else {
+            keramikBhPerM2 = koef.keramik60.bhPerM2;
+            keramikNama = "Keramik 60x60 cm";
+        }
+        const kebutuhanKeramikBh = Math.ceil(luasLantaiTotal * keramikBhPerM2 * koef.keramik40.waste);
+        const kebutuhanKeramikDus = Math.ceil(kebutuhanKeramikBh / ( (jenisKeramik === '40x40') ? 6 : 4 ));
+        const semenLantai = luasLantaiTotal * koef.adukanLantai.semenZak;
+        const pasirLantai = luasLantaiTotal * koef.adukanLantai.pasirM3;
+        
+        const luasCatTotal = luasDindingBersih * 2;
+        const kebutuhanCatKg = luasCatTotal * koef.cat.kgPerM2;
+        const kebutuhanCatPail = Math.ceil(kebutuhanCatKg / 25);
+        
+        let luasAtap = luasAtapManual > 0 ? luasAtapManual : (luasLantaiTotal * 1.2);
+        let kebutuhanAtap = 0, satuanAtap = "";
+        if (jenisAtap === 'gentengTanah') {
+            kebutuhanAtap = luasAtap * koef.gentengTanah.koef;
+            satuanAtap = "bh (genteng)";
+        } else if (jenisAtap === 'gentengBeton') {
+            kebutuhanAtap = luasAtap * koef.gentengBeton.koef;
+            satuanAtap = "bh (genteng)";
+        } else {
+            kebutuhanAtap = luasAtap * koef.spandek.koef;
+            satuanAtap = "m² (spandek)";
+        }
+        
+        let kebutuhanRangka = 0, satuanRangka = "";
+        if (rangkaAtap === 'bajaringan') {
+            kebutuhanRangka = luasAtap * koef.rangkaBajaRingan.tonPerM2;
+            satuanRangka = "ton baja ringan";
+        } else {
+            kebutuhanRangka = luasAtap * koef.rangkaKayu.m3PerM2;
+            satuanRangka = "m³ kayu";
+        }
+        
+        let volumeBeton = volumeBetonManual > 0 ? volumeBetonManual : (luasLantaiTotal * 0.2);
+        const semenBeton = volumeBeton * koef.beton.semenZak;
+        const pasirBeton = volumeBeton * koef.beton.pasirM3;
+        const splitBeton = volumeBeton * koef.beton.splitM3;
+        const beratBesi = volumeBeton * rasioBesiInput;
+        
+        const totalPintuJendela = jmlPintu + jmlJendela;
+        const estimasiKayuKusenM3 = totalPintuJendela * 0.06;
+        
+        let badgeProyek = '';
+        if (luasLantaiTotal <= 150) badgeProyek = '<span class="badge badge-ok">🏠 Rumah / Kecil (≤150 m²)</span>';
+        else if (luasLantaiTotal <= 500) badgeProyek = '<span class="badge badge-ok">🏢 Sedang (150-500 m²)</span>';
+        else if (luasLantaiTotal <= 1500) badgeProyek = '<span class="badge badge-warn">🏭 Bangunan Besar (500-1500 m²)</span>';
+        else badgeProyek = '<span class="badge badge-big">🌆 Proyek Skala Besar >1500 m²</span>';
+        
+        // Simpan data untuk export
+        dataTerbaru = { projectName, luasLantaiTotal, lantai, panjang, lebar, tinggiDinding, luasDindingBersih, 
+            kebutuhanBata, materialDinding, kebutuhanSemenPasang, kebutuhanPasirPasang, kebutuhanMortar,
+            semenPlester, pasirPlester, semenAcian, kebutuhanCatKg, kebutuhanCatPail, estimasiKayuKusenM3,
+            keramikNama, kebutuhanKeramikBh, kebutuhanKeramikDus, semenLantai, pasirLantai, badgeProyek,
+            luasAtap, kebutuhanAtap, satuanAtap, kebutuhanRangka, satuanRangka, volumeBeton, semenBeton, pasirBeton, splitBeton, beratBesi,
+            estimasiSemenTotal: (kebutuhanSemenPasang + semenPlester + semenLantai + semenBeton),
+            estimasiPasirTotal: (kebutuhanPasirPasang + pasirPlester + pasirLantai + pasirBeton)
+        };
+        
+        document.getElementById('hasilDinding').innerHTML = `
+            <div class="box-title">🧱 DINDING & FINISHING</div>
+            <strong>Luas Dinding Bersih:</strong> ${fmtDec(luasDindingBersih, 1)} m² <br>
+            <strong>${materialDinding.nama}:</strong> <b>${formatRibuan(kebutuhanBata)}</b> ${materialDinding.unitBata>0 ? 'bh' : 'buah'}<br>
+            ${materialDinding.semenZak>0 ? `• Semen (50kg) : <b>${fmtDec(kebutuhanSemenPasang,1)} zak</b>` : ''}
+            ${materialDinding.pasirM3>0 ? `• Pasir : <b>${fmtDec(kebutuhanPasirPasang,2)} m³</b>` : ''}
+            ${materialDinding.mortarZak>0 ? `• Mortar : <b>${fmtDec(kebutuhanMortar,1)} zak</b>` : ''}
+            <br><strong>Plesteran + Acian:</strong><br>
+            • Semen plester : <b>${fmtDec(semenPlester,1)} zak</b> | Pasir : ${fmtDec(pasirPlester,2)} m³<br>
+            • Semen putih acian : <b>${fmtDec(semenAcian,1)} zak</b><br>
+            <strong>Cat Tembok:</strong> ${fmtDec(kebutuhanCatKg,0)} kg ≈ <b>${kebutuhanCatPail} pail (25kg)</b><br>
+            <strong>Kayu Kusen:</strong> ± <b>${fmtDec(estimasiKayuKusenM3,2)} m³</b>
+            <button class="copy-btn" onclick="copyToClipboard('hasilDinding')" style="margin-top:15px;">📋 Copy teks ini</button>
+        `;
+        
+        document.getElementById('hasilLantaiCat').innerHTML = `
+            <div class="box-title">🪵 LANTAI & KERAMIK</div>
+            <strong>Luas Lantai:</strong> ${fmtDec(luasLantaiTotal,1)} m² (${lantai} lantai)<br>
+            <strong>${keramikNama}:</strong> <b>${formatRibuan(kebutuhanKeramikBh)} pcs</b> (≈ ${kebutuhanKeramikDus} dus)<br>
+            <strong>Adukan lantai:</strong> Semen ${fmtDec(semenLantai,1)} zak | Pasir ${fmtDec(pasirLantai,2)} m³<br>
+            <strong>Tambahan:</strong> Plint ± ${fmtDec(kelilingBangunan*lantai,0)} m'<br>
+            ${badgeProyek}
+            <button class="copy-btn" onclick="copyToClipboard('hasilLantaiCat')" style="margin-top:15px;">📋 Copy teks ini</button>
+        `;
+        
+        document.getElementById('hasilAtapCor').innerHTML = `
+            <div class="box-title">🏗️ ATAP & STRUKTUR</div>
+            <strong>ATAP:</strong> ${fmtDec(luasAtap,1)} m²<br>
+            • Penutup: <b>${formatRibuan(kebutuhanAtap)} ${satuanAtap}</b><br>
+            • Rangka: <b>${fmtDec(kebutuhanRangka,2)} ${satuanRangka}</b><br><br>
+            <strong>BETON BERTULANG:</strong> ${fmtDec(volumeBeton,1)} m³<br>
+            • Semen : ${fmtDec(semenBeton,1)} zak | Pasir : ${fmtDec(pasirBeton,2)} m³ | Split : ${fmtDec(splitBeton,2)} m³<br>
+            • Besi : <b>${fmtDec(beratBesi,0)} kg</b> (${fmtDec(beratBesi/1000,2)} ton)<br>
+            • Bekisting : ± ${fmtDec(volumeBeton * 4,0)} lembar multiplek
+            <button class="copy-btn" onclick="copyToClipboard('hasilAtapCor')" style="margin-top:15px;">📋 Copy teks ini</button>
+        `;
+        
+        const estimasiBiaya = (dataTerbaru.estimasiSemenTotal * 65000) + (dataTerbaru.estimasiPasirTotal * 250000) + (beratBesi * 14500);
+        
+        document.getElementById('hasilRingkasan').innerHTML = `
+            📋 <strong>RINGKASAN — ${projectName}</strong><br>
+            📐 ${panjang} m x ${lebar} m | ${lantai} lantai | Tinggi dinding ${tinggiDinding} m<br>
+            🧱 Bata/Hebel: <b>${formatRibuan(kebutuhanBata)} bh</b> | Semen total: <b>${fmtDec(dataTerbaru.estimasiSemenTotal,1)} zak</b><br>
+            🏖️ Pasir total: <b>${fmtDec(dataTerbaru.estimasiPasirTotal,2)} m³</b> | Besi: <b>${fmtDec(beratBesi,0)} kg</b><br>
+            🪟 Keramik: <b>${formatRibuan(kebutuhanKeramikBh)} pcs</b> | Atap: <b>${formatRibuan(kebutuhanAtap)} ${satuanAtap}</b><br>
+            🎨 Cat: <b>${fmtDec(kebutuhanCatKg,0)} kg</b> (${kebutuhanCatPail} pail) | Kayu kusen: ${fmtDec(estimasiKayuKusenM3,2)} m³<br>
+            💰 Estimasi Biaya (semen+pasir+besi): <b>Rp ${formatRibuan(estimasiBiaya)}</b><br>
+            ✅ Referensi SNI & standar bangunan Indonesia
+            <button class="copy-btn" onclick="copyToClipboard('hasilRingkasan')" style="margin-top:15px;">📋 Copy Ringkasan</button>
+        `;
+        
+        document.getElementById('hasilWrapper').classList.remove('hidden');
+        document.getElementById('hasilWrapper').scrollIntoView({ behavior: 'smooth' });
+    }
+    
+    function exportToExcel() {
+        if (document.getElementById('hasilWrapper').classList.contains('hidden')) {
+            alert('Silakan hitung terlebih dahulu sebelum export ke Excel!');
+            return;
+        }
+        
+        let htmlContent = `
+            <html>
+            <head>
+                <meta charset="UTF-8">
+                <title>Laporan_Kebutuhan_Material_${dataTerbaru.projectName}</title>
+                <style>
+                    body { font-family: Arial, sans-serif; margin: 20px; }
+                    h1 { color: #713f12; }
+                    h2 { color: #92400e; border-left: 5px solid #d97706; padding-left: 10px; }
+                    table { border-collapse: collapse; width: 100%; margin: 15px 0; }
+                    th, td { border: 1px solid #d97706; padding: 8px; text-align: left; }
+                    th { background: #d97706; color: white; }
+                </style>
+            </head>
+            <body>
+                <h1>🏗️ LAPORAN KEBUTUHAN MATERIAL BANGUNAN</h1>
+                <p><strong>Nama Proyek:</strong> ${dataTerbaru.projectName}</p>
+                <p><strong>Tanggal:</strong> ${new Date().toLocaleDateString('id-ID')}</p>
+                
+                <h2>📐 DATA DIMENSI</h2>
+                <table>
+                    <tr><th>Parameter</th><th>Nilai</th></tr>
+                    <tr><td>Panjang Bangunan</td><td>${dataTerbaru.panjang} m</td></tr>
+                    <tr><td>Lebar Bangunan</td><td>${dataTerbaru.lebar} m</td></tr>
+                    <tr><td>Tinggi Dinding per Lantai</td><td>${dataTerbaru.tinggiDinding} m</td></tr>
+                    <tr><td>Jumlah Lantai</td><td>${dataTerbaru.lantai}</td></tr>
+                    <tr><td>Luas Lantai Total</td><td>${fmtDec(dataTerbaru.luasLantaiTotal,1)} m²</td></tr>
+                    <tr><td>Luas Dinding Bersih</td><td>${fmtDec(dataTerbaru.luasDindingBersih,1)} m²</td></tr>
+                </table>
+                
+                <h2>🧱 KEBUTUHAN MATERIAL UTAMA</h2>
+                <table>
+                    <tr><th>Material</th><th>Jumlah</th><th>Satuan</th></tr>
+                    <tr><td>${dataTerbaru.materialDinding.nama}</td><td>${formatRibuan(dataTerbaru.kebutuhanBata)}</td><td>${dataTerbaru.materialDinding.unitBata>0 ? 'buah' : 'buah'}</td></tr>
+                    <tr><td>Semen (untuk pasangan+plester+lantai+cor)</td><td>${fmtDec(dataTerbaru.estimasiSemenTotal,1)}</td><td>zak (50kg)</td></tr>
+                    <tr><td>Pasir (total)</td><td>${fmtDec(dataTerbaru.estimasiPasirTotal,2)}</td><td>m³</td></tr>
+                    <tr><td>Besi Beton</td><td>${fmtDec(dataTerbaru.beratBesi,0)}</td><td>kg</td></tr>
+                    <tr><td>Keramik</td><td>${formatRibuan(dataTerbaru.kebutuhanKeramikBh)}</td><td>pcs</td></tr>
+                    <tr><td>Atap</td><td>${formatRibuan(dataTerbaru.kebutuhanAtap)}</td><td>${dataTerbaru.satuanAtap}</td></tr>
+                    <tr><td>Cat Tembok</td><td>${fmtDec(dataTerbaru.kebutuhanCatKg,0)}</td><td>kg</td></tr>
+                    <tr><td>Kayu Kusen Pintu/Jendela</td><td>${fmtDec(dataTerbaru.estimasiKayuKusenM3,2)}</td><td>m³</td></tr>
+                </table>
+                
+                <h2>🏗️ VOLUME STRUKTUR</h2>
+                <table>
+                    <tr><th>Komponen</th><th>Volume</th></tr>
+                    <tr><td>Beton Bertulang</td><td>${fmtDec(dataTerbaru.volumeBeton,1)} m³</td></tr>
+                    <tr><td>Split/Kricak</td><td>${fmtDec(dataTerbaru.splitBeton,2)} m³</td></tr>
+                    <tr><td>Rangka Atap</td><td>${fmtDec(dataTerbaru.kebutuhanRangka,2)} ${dataTerbaru.satuanRangka}</td></tr>
+                </table>
+                <p style="margin-top:20px;"><strong>📌 Catatan:</strong> Perhitungan berdasarkan SNI & standar praktik bangunan Indonesia. Biaya belum termasuk upah tenaga dan material lain seperti plint, nat, paku, dll.</p>
+                <p style="margin-top:20px;"><em>Dihasilkan oleh Kalkulator Material Civil Bangunan</em></p>
+            </body>
+            </html>
+        `;
+        
+        const blob = new Blob([htmlContent], { type: 'application/vnd.ms-excel' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.download = `Laporan_Material_${dataTerbaru.projectName.replace(/\s/g, '_')}.xls`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        
+        showToast();
+        setTimeout(() => alert('File Excel berhasil diunduh!'), 500);
+    }
+</script>
+</body>
+</html>
